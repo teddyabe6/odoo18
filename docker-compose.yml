@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:15
+    container_name: odoo18_db
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+    restart: always
+
+  odoo:
+    build: ./
+    container_name: odoo18
+    depends_on:
+      - db
+    ports:
+      - "8089:8069"
+    environment:
+      - HOST=db
+      - USER=odoo
+      - PASSWORD=odoo
+    volumes:
+      - ./addons:/mnt/extra-addons      # ✅ your custom addons
+      - ./config/odoo.conf:/etc/odoo/odoo.conf  # ✅ config file mapping
+      - ./logs:/var/log/odoo            # ✅ logs folder
+    restart: always
+
+volumes:
+  odoo-db-data:
